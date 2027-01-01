@@ -55,10 +55,12 @@ h2{font:normal 23px/1.25 Georgia,serif;margin:10px 0 6px;white-space:pre-wrap}
 .scene span{overflow-wrap:anywhere}
 .scene b{display:block;color:#77547d;font-size:12px}
 .controls button{flex:1;padding:8px}
-dialog{border:none;border-radius:16px;width:min(760px,94%);color:inherit}
+dialog{border:none;border-radius:16px;width:min(920px,94%);color:inherit}
 dialog::backdrop{background:#231225cc}
-dialog img{width:100%;max-height:72vh;object-fit:contain;background:#25182b;margin-top:12px}
-dialog strong{overflow-wrap:anywhere;flex:1}
+.viewport{overflow:auto;max-height:70vh;background:#25182b;margin-top:12px}
+dialog img{display:block;width:100%;max-height:70vh;object-fit:contain}
+.viewport.zoomed img{width:auto;min-width:160%;max-height:none}
+dialog strong{overflow-wrap:anywhere;flex:1;min-width:75px}
 #empty{text-align:center;padding:36px}
 @media(max-width:940px){
 article{grid-template-columns:1fr 1fr}
@@ -85,7 +87,10 @@ article{padding:17px}
 <p id="empty" hidden>No strings match these filters.</p>
 <noscript>Enable JavaScript to review scenes.</noscript>
 </main>
-<dialog aria-label="Scene preview"><div class="actions"><strong></strong><button>Close</button></div><img alt=""></dialog>
+<dialog aria-label="Scene preview">
+<div class="actions"><strong></strong><button id="zoom" aria-pressed="false">Zoom in</button><button id="close">Close</button></div>
+<div class="viewport" tabindex="0" role="region" aria-label="Screenshot preview"><img alt=""></div>
+</dialog>
 <script id="data" type="application/json">__REPORT__</script>
 <script>
 "use strict";
@@ -111,12 +116,21 @@ function action(text, handler, cls) {
 }
 
 const dialog = $("dialog");
-$("dialog button").onclick = () => dialog.close();
+const viewport = $(".viewport");
+$("#close").onclick = () => dialog.close();
+function setZoom(zoomed) {
+  viewport.classList.toggle("zoomed", zoomed);
+  viewport.scrollTo(0, 0);
+  $("#zoom").setAttribute("aria-pressed", String(zoomed));
+  $("#zoom").textContent = zoomed ? "Fit preview" : "Zoom in";
+}
+$("#zoom").onclick = () => setZoom(!viewport.classList.contains("zoomed"));
 function preview(name) {
   const scene = scenes.get(name);
   const button = action("", () => {
     $("dialog img").src = scene.thumbnail;
     $("dialog strong").textContent = name;
+    setZoom(false);
     dialog.showModal();
   }, "scene");
   const img = element("img");

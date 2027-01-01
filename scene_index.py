@@ -69,7 +69,9 @@ def thumbnail(path):
         raise ValueError("Install Pillow to read screenshots.") from None
     try:
         with Image.open(path) as image:
-            image.thumbnail((480, 320))
+            # The report also uses this image for its enlarged reading view.
+            # Bound either orientation without reducing a desktop label to a few pixels.
+            image.thumbnail((1440, 1440))
             preview = ImageOps.exif_transpose(image).convert("RGBA")
             canvas = Image.new("RGB", preview.size, "white")
             canvas.paste(preview, mask=preview.getchannel("A"))

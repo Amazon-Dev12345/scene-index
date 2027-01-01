@@ -53,3 +53,16 @@ class ReportTests(unittest.TestCase):
                 self.assertEqual(preview.format, "JPEG")
                 self.assertEqual(preview.size, (24, 16))
                 preview.load()
+
+    def test_large_screens_keep_readable_text_in_both_orientations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for size, expected in [((1920, 1080), (1440, 810)), ((1080, 1920), (810, 1440))]:
+                with self.subTest(size=size):
+                    path = Path(directory) / "screen.png"
+                    Image.new("RGB", size, "white").save(path)
+                    path.with_suffix(".txt").write_text("Settings", encoding="utf-8")
+                    page = render(build_report([("menu", "Settings")], [path], "eng"))
+                    encoded = self.embedded_data(page)["images"][0]["thumbnail"].split(",", 1)[1]
+                    with Image.open(io.BytesIO(base64.b64decode(encoded))) as image:
+                        self.assertEqual(image.size, expected)
+                    self.assertIn('id="zoom" aria-pressed="false"', page)

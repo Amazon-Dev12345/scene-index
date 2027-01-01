@@ -4,6 +4,14 @@ Match UI strings to screenshots and review the results in a self-contained HTML 
 
 ![Example review](docs/preview.png)
 
+Use **Zoom in** in the image preview to read small text in the larger embedded screenshot. Check the original file if a label is still unclear.
+
+## Windows app
+
+[Download the Windows x64 ZIP](https://github.com/Amazon-Dev12345/scene-index/releases/latest/download/scene-index-windows-x64.zip), extract the whole folder and open `scene-index.exe`. No Python installation is needed. Select **Load example** or browse to your own files. Choose a destination and select **Create report** to open a new local report in your browser. The app creates a fresh folder each time. For images without TXT transcripts, install Tesseract with English data on your PATH.
+
+The Windows builds are unsigned. To build from a clean Git checkout on x64 Windows, install the project's Python dependencies and PyInstaller 6. Run `python build_windows.py` to produce the portable folder and ZIP in `dist/`.
+
 ## 30-second quickstart
 
 With Python 3.11+ installed, run these commands from the repository root.
